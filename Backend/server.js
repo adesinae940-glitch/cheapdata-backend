@@ -38,7 +38,14 @@ const PRODUCTS = {
   "glo|1GB": { network: "glo", data: "1GB", price: 390, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2 },
   "glo|3GB (1 DAY)": { network: "glo", data: "3GB (1 Day)", price: 900, plan_id: "OPL_583", supplier_cost: 490, supplier_network: 2 },
   "glo|5GB": { network: "glo", data: "5.2GB (30 Days)", price: 2000, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2 },
-  "glo|10GB": { network: "glo", data: "10GB", price: 3304, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2 }
+  "glo|10GB": { network: "glo", data: "10GB", price: 3304, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2 },
+  "mtn|5GB": { network: "mtn", data: "5GB", price: 1650, available: false },
+  "airtel|1.5GB": { network: "airtel", data: "1.5GB", price: 500, available: false },
+  "airtel|3GB": { network: "airtel", data: "3GB", price: 850, available: false },
+  "airtel|7GB": { network: "airtel", data: "7GB", price: 2200, available: false },
+  "glo|1.5GB": { network: "glo", data: "1.5GB", price: 400, available: false },
+  "glo|2.5GB": { network: "glo", data: "2.5GB", price: 700, available: false },
+  "glo|3GB (30 DAYS)": { network: "glo", data: "3GB (30 Days)", price: 1700, available: false }
 };
 const ADMIN_TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET;
 const USER_TOKEN_SECRET = process.env.USER_TOKEN_SECRET;
@@ -1128,7 +1135,14 @@ const PLAN_VALIDITY = {
   "glo|1GB": "3 days",
   "glo|3GB (1 DAY)": "1 day",
   "glo|5GB": "30 days",
-  "glo|10GB": "7 days"
+  "glo|10GB": "7 days",
+  "mtn|5GB": "To be confirmed",
+  "airtel|1.5GB": "To be confirmed",
+  "airtel|3GB": "To be confirmed",
+  "airtel|7GB": "To be confirmed",
+  "glo|1.5GB": "To be confirmed",
+  "glo|2.5GB": "To be confirmed",
+  "glo|3GB (30 DAYS)": "To be confirmed"
 };
 
 app.get("/api/products", requireUser, (req, res) => {
@@ -1137,7 +1151,8 @@ app.get("/api/products", requireUser, (req, res) => {
     bundle: key.split("|")[1],
     name: product.data,
     price: product.price,
-    validity: PLAN_VALIDITY[key] || ""
+    validity: PLAN_VALIDITY[key] || "",
+    available: product.available !== false
   }));
 
   res.json({ status: "success", products });
@@ -1210,6 +1225,14 @@ app.post("/api/orders", requireUser, async (req, res) => {
 
 
       const product = PRODUCTS[productKey];
+
+      if (product && product.available === false) {
+        return res.status(409).json({
+          status: "error",
+          message: "This data plan is coming soon and is not available for purchase yet"
+        });
+      }
+
 
       if (!product) {
         return res.status(400).json({

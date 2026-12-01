@@ -959,11 +959,17 @@ async function loadProducts() {
 
                 const button = document.createElement("button");
                 button.className = "buy-btn";
-                button.textContent = "Buy Now";
                 button.type = "button";
-                button.addEventListener("click", () => {
-                    buyData(product.network, product.bundle, product.price);
-                });
+
+                if (product.available === false) {
+                    button.textContent = "Coming Soon";
+                    button.disabled = true;
+                } else {
+                    button.textContent = "Buy Now";
+                    button.addEventListener("click", () => {
+                        buyData(product.network, product.bundle, product.price);
+                    });
+                }
 
                 card.append(name, validity, price, button);
                 section.appendChild(card);
