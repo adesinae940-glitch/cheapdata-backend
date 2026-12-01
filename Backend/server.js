@@ -28,6 +28,18 @@ const VTUSHARE_PASSWORD = process.env.VTUSHARE_PASSWORD;
 const MELE_BASE_URL = "https://meledata.ng/api/v1/developer";
 const OPLUG_API_KEY = process.env.OPLUG_API_KEY;
 const OPLUG_BASE_URL = "https://www.oplug.com.ng/api/v1";
+
+const PRODUCTS = {
+  "mtn|1GB": { network: "mtn", data: "1GB", price: 450, plan_id: "OPL_9", supplier_cost: 395, supplier_network: 1 },
+  "mtn|2GB": { network: "mtn", data: "2GB", price: 800, plan_id: "OPL_8", supplier_cost: 700, supplier_network: 1 },
+  "mtn|3GB": { network: "mtn", data: "3GB", price: 1100, plan_id: "oplug_special_4", supplier_cost: 1005, supplier_network: 1 },
+  "airtel|1GB": { network: "airtel", data: "1GB", price: 450, plan_id: "oplug_special_74", supplier_cost: 335, supplier_network: 4 },
+  "airtel|10GB": { network: "airtel", data: "10GB", price: 2950, plan_id: "oplug_special_93", supplier_cost: 2897, supplier_network: 4 },
+  "glo|1GB": { network: "glo", data: "1GB", price: 350, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2 },
+  "glo|3GB (1 DAY)": { network: "glo", data: "3GB (1 Day)", price: 900, plan_id: "OPL_583", supplier_cost: 490, supplier_network: 2 },
+  "glo|5GB": { network: "glo", data: "5.2GB (30 Days)", price: 1560, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2 },
+  "glo|10GB": { network: "glo", data: "10GB", price: 2900, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2 }
+};
 const ADMIN_TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET;
 const USER_TOKEN_SECRET = process.env.USER_TOKEN_SECRET;
 
@@ -1062,7 +1074,7 @@ async function startServer() {
   // CREATE ORDER
   // =========================
 
-  app.get("/api/ericodata/plans", async (req, res) => {
+  app.get("/api/ericodata/plans", requireUser, async (req, res) => {
   try {
     const network = String(req.query.network || "").trim().toLowerCase();
 
@@ -1104,6 +1116,31 @@ async function startServer() {
       }
     );
   }
+});
+
+
+const PLAN_VALIDITY = {
+  "mtn|1GB": "7 days",
+  "mtn|2GB": "7 days",
+  "mtn|3GB": "30 days",
+  "airtel|1GB": "30 days",
+  "airtel|10GB": "30 days",
+  "glo|1GB": "3 days",
+  "glo|3GB (1 DAY)": "1 day",
+  "glo|5GB": "30 days",
+  "glo|10GB": "7 days"
+};
+
+app.get("/api/products", requireUser, (req, res) => {
+  const products = Object.entries(PRODUCTS).map(([key, product]) => ({
+    network: product.network,
+    bundle: key.split("|")[1],
+    name: product.data,
+    price: product.price,
+    validity: PLAN_VALIDITY[key] || ""
+  }));
+
+  res.json({ status: "success", products });
 });
 
 app.post("/api/orders", requireUser, async (req, res) => {
@@ -1170,17 +1207,7 @@ app.post("/api/orders", requireUser, async (req, res) => {
       const productKey =
         `${String(network).trim().toLowerCase()}|${String(data).trim().toUpperCase()}`;
 
-      const PRODUCTS = {
-        "mtn|1GB": { network: "mtn", data: "1GB", price: 450, plan_id: "OPL_9", supplier_cost: 395, supplier_network: 1 },
-        "mtn|2GB": { network: "mtn", data: "2GB", price: 800, plan_id: "OPL_8", supplier_cost: 700, supplier_network: 1 },
-        "mtn|3GB": { network: "mtn", data: "3GB", price: 1100, plan_id: "oplug_special_4", supplier_cost: 1005, supplier_network: 1 },
-        "airtel|1GB": { network: "airtel", data: "1GB", price: 450, plan_id: "oplug_special_74", supplier_cost: 335, supplier_network: 4 },
-        "airtel|10GB": { network: "airtel", data: "10GB", price: 2950, plan_id: "oplug_special_93", supplier_cost: 2897, supplier_network: 4 },
-        "glo|1GB": { network: "glo", data: "1GB", price: 350, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2 },
-        "glo|3GB (1 DAY)": { network: "glo", data: "3GB (1 Day)", price: 900, plan_id: "OPL_583", supplier_cost: 490, supplier_network: 2 },
-        "glo|5GB": { network: "glo", data: "5.2GB (30 Days)", price: 1560, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2 },
-        "glo|10GB": { network: "glo", data: "10GB", price: 2900, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2 }
-      };
+
 
       const product = PRODUCTS[productKey];
 

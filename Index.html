@@ -293,31 +293,16 @@ CheapData NG
 </div>
 
 <nav>
-
-<button onclick="showPage('home')">
-Home
-</button>
-
-<button onclick="showPage('login')">
-Login
-</button>
-
-<button onclick="showPage('signup')">Sign Up</button>
-
-<button onclick="showPage('dashboard')">
-Buy Data
-</button>
-<button onclick="showPage('wallet')">
-    Wallet
-</button>
-
-<button onclick="showOrders()">
-    My Orders
-</button>
-
-<button onclick="showPage('terms')">Terms</button><button onclick="showPage('privacy')">Privacy</button><button id="adminButton" onclick="showPage('adminDashboard'); loadAdminOrders(); loadAdminUsers(); loadAdminProfit(); loadAdminOplugBalance();" style="display:none;">
-    Admin
-</button>
+<button onclick="showPage('home')">Home</button>
+<button id="navLogin" onclick="showPage('login')">Login</button>
+<button id="navSignup" onclick="showPage('signup')">Sign Up</button>
+<button id="navBuyData" onclick="showPage('dashboard')" style="display:none;">Buy Data</button>
+<button id="navWallet" onclick="showPage('wallet')" style="display:none;">Wallet</button>
+<button id="navOrders" onclick="showOrders()" style="display:none;">My Orders</button>
+<button onclick="showPage('terms')">Terms</button>
+<button onclick="showPage('privacy')">Privacy</button>
+<button id="adminButton" onclick="openAdminDashboard()" style="display:none;">Admin</button>
+<button id="navLogout" onclick="logout()" style="display:none;">Logout</button>
 </nav>
 
 </header>
@@ -459,96 +444,7 @@ Select your network and data bundle below.
 </div>
 
 
-<div class="networks">
-
-
-<!-- MTN -->
-<div class="network">
-<h3>MTN</h3>
-
-<div class="data-card">
-<strong>1GB</strong>
-<small class="validity">Valid for 7 days</small>
-₦450
-<button class="buy-btn" onclick="buyData('MTN','1GB',450)">Buy Now</button>
-</div>
-
-<div class="data-card">
-<strong>2GB</strong>
-<small class="validity">Valid for 7 days</small>
-₦800
-<button class="buy-btn" onclick="buyData('MTN','2GB',800)">Buy Now</button>
-</div>
-
-<div class="data-card">
-<strong>3GB</strong>
-<small class="validity">Valid for 30 days</small>
-₦1,100
-<button class="buy-btn" onclick="buyData('MTN','3GB',1100)">Buy Now</button>
-</div>
-</div>
-
-<!-- AIRTEL -->
-<div class="network">
-<h3>Airtel</h3>
-
-<div class="data-card">
-<strong>1GB</strong>
-<small class="validity">Valid for 30 days</small>
-₦450
-<button class="buy-btn" onclick="buyData('Airtel','1GB',450)">Buy Now</button>
-</div>
-
-<div class="data-card">
-<strong>10GB</strong>
-<small class="validity">Valid for 30 days</small>
-₦2,950
-<button class="buy-btn" onclick="buyData('Airtel','10GB',2950)">Buy Now</button>
-</div>
-</div>
-
-<!-- GLO -->
-<div class="network">
-<h3>Glo</h3>
-
-<div class="data-card">
-<strong>1GB</strong>
-<small class="validity">Valid for 3 days</small>
-₦350
-<button class="buy-btn" onclick="buyData('Glo','1GB',350)">Buy Now</button>
-</div>
-
-<div class="data-card">
-<strong>3GB (1 Day)</strong>
-<small class="validity">Valid for 1 day</small>
-₦900
-<button class="buy-btn" onclick="buyData('Glo','3GB (1 Day)',900)">Buy Now</button>
-</div>
-
-<div class="data-card">
-<strong>3GB (30 Days)</strong>
-<small class="validity">Valid for 30 days</small>
-₦1,000
-<button class="buy-btn" disabled style="opacity:0.5;cursor:not-allowed;">Temporarily Unavailable</button>
-</div>
-
-<div class="data-card">
-<strong>5.2GB (30 Days)</strong>
-<small class="validity">Valid for 30 days</small>
-₦1,560
-<button class="buy-btn" onclick="buyData('Glo','5GB',1560)">Buy Now</button>
-</div>
-
-<div class="data-card">
-<strong>10GB</strong>
-<small class="validity">Valid for 7 days</small>
-₦2,900
-<button class="buy-btn" onclick="buyData('Glo','10GB',2900)">Buy Now</button>
-</div>
-</div>
-
-</div>
-
+<div id="productList" class="networks"></div>
 </section>
 
 
@@ -663,7 +559,7 @@ async function loadWallet() {
     const balanceElement =
         document.getElementById("walletBalance");
 
-    if (!savedUser || !savedUser.id) {
+    if (!savedUser || !savedUser.id || !savedUser.userToken) {
         balanceElement.innerText = "₦0.00";
         return;
     }
@@ -808,7 +704,66 @@ async function fundWallet() {
             "Unable to connect to server.";
     }
 }
+function updateNavigation() {
+    const savedUser = JSON.parse(
+        localStorage.getItem("cheapDataUser") || "null"
+    );
+
+    const loggedIn = Boolean(savedUser && savedUser.id && savedUser.userToken);
+    const isAdmin = Boolean(loggedIn && savedUser.adminToken);
+
+    document.getElementById("navLogin").style.display = loggedIn ? "none" : "";
+    document.getElementById("navSignup").style.display = loggedIn ? "none" : "";
+    document.getElementById("navBuyData").style.display = loggedIn ? "" : "none";
+    document.getElementById("navWallet").style.display = loggedIn ? "" : "none";
+    document.getElementById("navOrders").style.display = loggedIn ? "" : "none";
+    document.getElementById("navLogout").style.display = loggedIn ? "" : "none";
+    document.getElementById("adminButton").style.display = isAdmin ? "" : "none";
+}
+
+function logout() {
+    localStorage.removeItem("cheapDataUser");
+    localStorage.removeItem("loggedIn");
+    updateNavigation();
+    showPage("home");
+    uiAlert("You have logged out successfully.");
+}
+
+function openAdminDashboard() {
+    const savedUser = JSON.parse(
+        localStorage.getItem("cheapDataUser") || "null"
+    );
+
+    if (!savedUser || !savedUser.adminToken) {
+        uiAlert("Admin access required.");
+        showPage("home");
+        return;
+    }
+
+    showPage("adminDashboard");
+    loadAdminOrders();
+    loadAdminUsers();
+    loadAdminProfit();
+    loadAdminOplugBalance();
+}
+
 function showPage(page) {
+    const publicPages = ["home", "login", "signup", "terms", "privacy"];
+    const savedUser = JSON.parse(
+        localStorage.getItem("cheapDataUser") || "null"
+    );
+    const loggedIn = Boolean(savedUser && savedUser.id && savedUser.userToken);
+
+    if (!publicPages.includes(page) && !loggedIn) {
+        uiAlert("Please login to continue.");
+        page = "login";
+    }
+
+    if (page === "adminDashboard" && !savedUser.adminToken) {
+        uiAlert("Admin access required.");
+        page = "home";
+    }
+
     document.querySelectorAll(".page").forEach(function(section) {
         section.classList.remove("active");
     });
@@ -818,12 +773,17 @@ function showPage(page) {
     if (selectedPage) {
         selectedPage.classList.add("active");
 
+        if (page === "dashboard") {
+            loadProducts();
+        }
+
         if (page === "wallet") {
             loadWallet();
             loadTransactions();
         }
     }
 }
+
 
 
 async function signup(event) {
@@ -908,6 +868,7 @@ async function login(event) {
             "cheapDataUser",
             JSON.stringify(loggedInUser)
         );
+        updateNavigation();
 
         if (result.adminToken) {
             document.getElementById("adminButton").style.display = "inline-block";
@@ -927,6 +888,99 @@ showPage("dashboard");
 let selectedNetwork = "";
 let selectedBundle = "";
 let selectedPrice = 0;
+
+async function loadProducts() {
+    const savedUser = JSON.parse(
+        localStorage.getItem("cheapDataUser") || "null"
+    );
+
+    const container = document.getElementById("productList");
+    if (!container) return;
+
+    if (!savedUser || !savedUser.userToken) {
+        container.textContent = "Please login to view available data plans.";
+        return;
+    }
+
+    container.textContent = "Loading available data plans...";
+
+    try {
+        const response = await fetch(
+            "https://cheapdata-backend.onrender.com/api/products",
+            {
+                headers: {
+                    "Authorization": "Bearer " + savedUser.userToken
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            container.textContent = result.message || "Unable to load data plans.";
+            return;
+        }
+
+        container.replaceChildren();
+
+        const groups = {
+            mtn: "MTN",
+            airtel: "Airtel",
+            glo: "Glo"
+        };
+
+        Object.entries(groups).forEach(([network, networkName]) => {
+            const plans = result.products.filter(
+                product => product.network === network
+            );
+
+            if (!plans.length) return;
+
+            const section = document.createElement("div");
+            section.className = "network";
+
+            const heading = document.createElement("h3");
+            heading.textContent = networkName;
+            section.appendChild(heading);
+
+            plans.forEach(product => {
+                const card = document.createElement("div");
+                card.className = "data-card";
+
+                const name = document.createElement("strong");
+                name.textContent = product.name;
+
+                const validity = document.createElement("small");
+                validity.className = "validity";
+                validity.textContent = "Valid for " + product.validity;
+
+                const price = document.createElement("p");
+                price.textContent = "₦" + Number(product.price).toLocaleString("en-NG");
+
+                const button = document.createElement("button");
+                button.className = "buy-btn";
+                button.textContent = "Buy Now";
+                button.type = "button";
+                button.addEventListener("click", () => {
+                    buyData(product.network, product.bundle, product.price);
+                });
+
+                card.append(name, validity, price, button);
+                section.appendChild(card);
+            });
+
+            container.appendChild(section);
+        });
+
+        if (!result.products.length) {
+            container.textContent = "No data plans are currently available.";
+        }
+
+    } catch (error) {
+        console.error("Products loading error:", error);
+        container.textContent = "Unable to connect to the server.";
+    }
+}
 
 function buyData(network, bundle, price) {
 
@@ -1229,6 +1283,7 @@ async function showOrders() {
 }
 
 window.onload = function() {
+    updateNavigation();
     const savedUser = JSON.parse(
         localStorage.getItem("cheapDataUser") || "null"
     );
@@ -1585,7 +1640,6 @@ async function updateOrderStatus(orderId, newStatus) {
         uiAlert("Unable to update order status.");
     }
 }
-loadAdminOrders();
 </script>
 <script>
 async function verifyWalletPayment() {
@@ -1698,9 +1752,6 @@ function uiPrompt(text){
  return new Promise(r=>{uiResolve=r});
 }
 </script>
-
-</body>
-</html> 
 
 <section id="terms" class="page">
 <div class="legal-box">
@@ -1906,3 +1957,5 @@ function uiPrompt(text){
 
 </style>
 
+</body>
+</html>
