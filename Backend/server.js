@@ -34,11 +34,11 @@ const PRODUCTS = {
   "mtn|2GB": { network: "mtn", data: "2GB", price: 800, plan_id: "OPL_8", supplier_cost: 700, supplier_network: 1 },
   "mtn|3GB": { network: "mtn", data: "3GB", price: 1100, plan_id: "oplug_special_4", supplier_cost: 1005, supplier_network: 1 },
   "airtel|1GB": { network: "airtel", data: "1GB", price: 450, plan_id: "oplug_special_74", supplier_cost: 335, supplier_network: 4 },
-  "airtel|10GB": { network: "airtel", data: "10GB", price: 2950, plan_id: "oplug_special_93", supplier_cost: 2897, supplier_network: 4 },
-  "glo|1GB": { network: "glo", data: "1GB", price: 350, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2 },
+  "airtel|10GB": { network: "airtel", data: "10GB", price: 3500, plan_id: "oplug_special_93", supplier_cost: 2897, supplier_network: 4 },
+  "glo|1GB": { network: "glo", data: "1GB", price: 390, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2 },
   "glo|3GB (1 DAY)": { network: "glo", data: "3GB (1 Day)", price: 900, plan_id: "OPL_583", supplier_cost: 490, supplier_network: 2 },
-  "glo|5GB": { network: "glo", data: "5.2GB (30 Days)", price: 1560, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2 },
-  "glo|10GB": { network: "glo", data: "10GB", price: 2900, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2 }
+  "glo|5GB": { network: "glo", data: "5.2GB (30 Days)", price: 2000, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2 },
+  "glo|10GB": { network: "glo", data: "10GB", price: 3304, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2 }
 };
 const ADMIN_TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET;
 const USER_TOKEN_SECRET = process.env.USER_TOKEN_SECRET;
