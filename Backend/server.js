@@ -30,22 +30,24 @@ const OPLUG_API_KEY = process.env.OPLUG_API_KEY;
 const OPLUG_BASE_URL = "https://www.oplug.com.ng/api/v1";
 
 const PRODUCTS = {
-  "mtn|1GB": { network: "mtn", data: "1GB", price: 450, plan_id: "OPL_9", supplier_cost: 395, supplier_network: 1 },
-  "mtn|2GB": { network: "mtn", data: "2GB", price: 800, plan_id: "OPL_8", supplier_cost: 700, supplier_network: 1 },
-  "mtn|3GB": { network: "mtn", data: "3GB", price: 1100, plan_id: "oplug_special_4", supplier_cost: 1005, supplier_network: 1 },
-  "airtel|1GB": { network: "airtel", data: "1GB", price: 450, plan_id: "oplug_special_74", supplier_cost: 335, supplier_network: 4 },
-  "airtel|10GB": { network: "airtel", data: "10GB", price: 3500, plan_id: "oplug_special_93", supplier_cost: 2897, supplier_network: 4 },
-  "glo|1GB": { network: "glo", data: "1GB", price: 390, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2 },
-  "glo|3GB (1 DAY)": { network: "glo", data: "3GB (1 Day)", price: 900, plan_id: "OPL_583", supplier_cost: 490, supplier_network: 2 },
-  "glo|5GB": { network: "glo", data: "5.2GB (30 Days)", price: 2000, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2 },
-  "glo|10GB": { network: "glo", data: "10GB", price: 3304, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2 },
-  "mtn|5GB": { network: "mtn", data: "5GB", price: 1650, available: false },
-  "airtel|1.5GB": { network: "airtel", data: "1.5GB", price: 500, available: false },
-  "airtel|3GB": { network: "airtel", data: "3GB", price: 850, available: false },
+  "mtn|500MB": { network: "mtn", data: "500MB", price: 300, available: false },
+  "mtn|1GB": { network: "mtn", data: "1GB", price: 450, plan_id: "OPL_9", supplier_cost: 395, supplier_network: 1, available: false },
+  "mtn|3GB": { network: "mtn", data: "3GB", price: 1000, plan_id: "oplug_special_4", supplier_cost: 1005, supplier_network: 1, available: false },
+  "mtn|5GB": { network: "mtn", data: "5GB", price: 1900, available: false },
+  "mtn|10GB": { network: "mtn", data: "10GB", price: 3800, available: false },
+
+  "airtel|1.5GB": { network: "airtel", data: "1.5GB", price: 550, available: false },
+  "airtel|2GB": { network: "airtel", data: "2GB", price: 750, available: false },
+  "airtel|4GB": { network: "airtel", data: "4GB", price: 1100, available: false },
+  "airtel|5GB": { network: "airtel", data: "5GB", price: 1900, available: false },
   "airtel|7GB": { network: "airtel", data: "7GB", price: 2200, available: false },
-  "glo|1.5GB": { network: "glo", data: "1.5GB", price: 400, available: false },
-  "glo|2.5GB": { network: "glo", data: "2.5GB", price: 700, available: false },
-  "glo|3GB (30 DAYS)": { network: "glo", data: "3GB (30 Days)", price: 1700, available: false }
+  "airtel|10GB": { network: "airtel", data: "10GB", price: 3500, plan_id: "oplug_special_93", supplier_cost: 2897, supplier_network: 4, available: false },
+
+  "glo|1GB": { network: "glo", data: "1GB", price: 380, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2, available: false },
+  "glo|2GB": { network: "glo", data: "2GB", price: 700, available: false },
+  "glo|3.2GB": { network: "glo", data: "3.2GB", price: 1300, available: false },
+  "glo|5GB": { network: "glo", data: "5GB", price: 1950, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2, available: false },
+  "glo|10GB": { network: "glo", data: "10GB", price: 4500, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2, available: false }
 };
 const ADMIN_TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET;
 const USER_TOKEN_SECRET = process.env.USER_TOKEN_SECRET;
@@ -1127,22 +1129,24 @@ async function startServer() {
 
 
 const PLAN_VALIDITY = {
-  "mtn|1GB": "7 days",
-  "mtn|2GB": "7 days",
+  "mtn|500MB": "30 days",
+  "mtn|1GB": "30 days",
   "mtn|3GB": "30 days",
-  "airtel|1GB": "30 days",
+  "mtn|5GB": "30 days",
+  "mtn|10GB": "30 days",
+
+  "airtel|1.5GB": "30 days",
+  "airtel|2GB": "30 days",
+  "airtel|4GB": "30 days",
+  "airtel|5GB": "30 days",
+  "airtel|7GB": "30 days",
   "airtel|10GB": "30 days",
-  "glo|1GB": "3 days",
-  "glo|3GB (1 DAY)": "1 day",
+
+  "glo|1GB": "30 days",
+  "glo|2GB": "30 days",
+  "glo|3.2GB": "30 days",
   "glo|5GB": "30 days",
-  "glo|10GB": "7 days",
-  "mtn|5GB": "To be confirmed",
-  "airtel|1.5GB": "To be confirmed",
-  "airtel|3GB": "To be confirmed",
-  "airtel|7GB": "To be confirmed",
-  "glo|1.5GB": "To be confirmed",
-  "glo|2.5GB": "To be confirmed",
-  "glo|3GB (30 DAYS)": "To be confirmed"
+  "glo|10GB": "30 days"
 };
 
 app.get("/api/products", requireUser, (req, res) => {
