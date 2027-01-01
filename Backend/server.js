@@ -1,4 +1,4 @@
-// CheapDataNG backend - Airtel 600MB price fix
+/// CheapDataNG backend - Airtel 600MB price fix
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
@@ -16,74 +16,34 @@ app.use(express.json());
 const PORT = process.env.PORT || 3000;
 
 const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
-const ERICODATA_API_KEY = process.env.ERICODATA_API_KEY;
-const MELE_API_KEY = process.env.MELE_API_KEY;
-const TEETECH_API_KEY = process.env.TEETECH_API_KEY;
-const BBK_API_KEY = process.env.BBK_API_KEY;
-const NATA_API_KEY = process.env.NATA_API_KEY;
-const NATA_BASE_URL = "https://api.nata.ng/api";
-const VTUSHARE_BASE_URL = "https://vtushare.com.ng/api";
-const VTUSHARE_EMAIL = process.env.VTUSHARE_EMAIL;
-const VTUSHARE_PASSWORD = process.env.VTUSHARE_PASSWORD;
-const MELE_BASE_URL = "https://meledata.ng/api/v1/developer";
-const OPLUG_API_KEY = process.env.OPLUG_API_KEY;
-const OPLUG_BASE_URL = "https://www.oplug.com.ng/api/v1";
+const ADEPT_API_KEY = process.env.ADEPT_API_KEY;
+const ADEPT_BASE_URL = "https://adept.com.ng/telecom/api/api";
+const ADEPT_ORDERS_ENABLED = process.env.ADEPT_ORDERS_ENABLED === "true";
+
 
 const PRODUCTS = {
-  "mtn|500MB": { network: "mtn", data: "500MB", price: 300, available: false },
-  "mtn|1GB": { network: "mtn", data: "1GB", price: 450, plan_id: "OPL_9", supplier_cost: 395, supplier_network: 1, available: false },
-  "mtn|3GB": { network: "mtn", data: "3GB", price: 1000, plan_id: "oplug_special_4", supplier_cost: 1005, supplier_network: 1, available: false },
-  "mtn|5GB": { network: "mtn", data: "5GB", price: 1900, available: false },
-  "mtn|10GB": { network: "mtn", data: "10GB", price: 3800, available: false },
+  "mtn|3.2GB": { network: "mtn", data: "3.2GB", price: 1050, plan_id: 236, supplier_cost: 995, supplier_product: "MTN Gifting", available: false },
+  "mtn|11GB": { network: "mtn", data: "11GB", price: 3800, plan_id: 515, supplier_cost: 3515, supplier_product: "MTN Data", available: false },
+  "mtn|20GB": { network: "mtn", data: "20GB", price: 7800, plan_id: 333, supplier_cost: 7438, supplier_product: "MTN Gifting", available: false },
+  "mtn|4GB": { network: "mtn", data: "4GB", price: 1050, plan_id: 783, supplier_cost: 999, supplier_product: "MTN Gifting", available: false },
 
-  "airtel|1.5GB": { network: "airtel", data: "1.5GB", price: 550, available: false },
-  "airtel|2GB": { network: "airtel", data: "2GB", price: 750, available: false },
-  "airtel|4GB": { network: "airtel", data: "4GB", price: 1100, available: false },
-  "airtel|5GB": { network: "airtel", data: "5GB", price: 1900, available: false },
-  "airtel|7GB": { network: "airtel", data: "7GB", price: 2200, available: false },
-  "airtel|10GB": { network: "airtel", data: "10GB", price: 3500, plan_id: "oplug_special_93", supplier_cost: 2897, supplier_network: 4, available: false },
+  "glo|1GB": { network: "glo", data: "1GB", price: 380, plan_id: 369, supplier_cost: 376, supplier_product: "GLO Corporate Gifting", available: false },
+  "glo|1.5GB": { network: "glo", data: "1.5GB", price: 380, plan_id: 646, supplier_cost: 315, supplier_product: "GLO SME", available: false },
+  "glo|2.5GB": { network: "glo", data: "2.5GB", price: 700, plan_id: 647, supplier_cost: 525, supplier_product: "GLO SME", available: false },
+  "glo|5GB": { network: "glo", data: "5GB", price: 1950, plan_id: 665, supplier_cost: 1480, supplier_product: "GLO Gifting", available: false },
+  "glo|10GB": { network: "glo", data: "10GB", price: 4500, plan_id: 668, supplier_cost: 2910, supplier_product: "GLO Gifting", available: false },
+  "glo|28GB": { network: "glo", data: "28GB", price: 8000, plan_id: 671, supplier_cost: 7640, supplier_product: "GLO Gifting", available: false },
 
-  "glo|1GB": { network: "glo", data: "1GB", price: 380, plan_id: "OPL_528", supplier_cost: 296, supplier_network: 2, available: false },
-  "glo|2GB": { network: "glo", data: "2GB", price: 700, available: false },
-  "glo|3.2GB": { network: "glo", data: "3.2GB", price: 1300, available: false },
-  "glo|5GB": { network: "glo", data: "5GB", price: 1950, plan_id: "OPL_532", supplier_cost: 1410, supplier_network: 2, available: false },
-  "glo|10GB": { network: "glo", data: "10GB", price: 4500, plan_id: "OPL_113", supplier_cost: 1850, supplier_network: 2, available: false }
+  "airtel|1.5GB": { network: "airtel", data: "1.5GB", price: 550, plan_id: 377, supplier_cost: 430, supplier_product: "Airtel SME", available: false },
+  "airtel|2GB": { network: "airtel", data: "2GB", price: 750, plan_id: 270, supplier_cost: 595, supplier_product: "Airtel Gifting", available: false },
+  "airtel|4GB": { network: "airtel", data: "4GB", price: 1100, plan_id: 449, supplier_cost: 990, supplier_product: "Airtel Gifting", available: false },
+  "airtel|5GB": { network: "airtel", data: "5GB", price: 1900, plan_id: 569, supplier_cost: 1475, supplier_product: "Airtel Gifting", available: false },
+  "airtel|8GB": { network: "airtel", data: "8GB", price: 2555, plan_id: 701, supplier_cost: 2495, supplier_product: "Airtel Gifting", available: false },
+  "airtel|10GB": { network: "airtel", data: "10GB", price: 3500, plan_id: 632, supplier_cost: 3260, supplier_product: "Airtel SME", available: false },
+  "airtel|25GB": { network: "airtel", data: "25GB", price: 8000, plan_id: 278, supplier_cost: 7850, supplier_product: "Airtel Gifting", available: false }
 };
 const ADMIN_TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET;
 const USER_TOKEN_SECRET = process.env.USER_TOKEN_SECRET;
-
-// VTUShare Basic Authentication
-function getVTUShareAuth() {
-  if (!VTUSHARE_EMAIL || !VTUSHARE_PASSWORD) {
-    throw new Error("VTUShare credentials are not configured");
-  }
-
-  return Buffer
-    .from(`${VTUSHARE_EMAIL}:${VTUSHARE_PASSWORD}`)
-    .toString("base64");
-}
-
-
-// =========================
-// ERICODATA PLAN MAPPING
-// =========================
-const ERICODATA_PLANS = {
-  MTN: {
-    "500MB": 528,
-    "1GB": 861,
-    "2GB": 473
-  },
-  Airtel: {
-    "600MB": 478,
-    "1GB": 625,
-    "2GB": 617
-  },
-  Glo: {
-    "500MB": 810,
-    "1GB": 811,
-    "2.5GB": 493
-  }
-};
 
 
 function createAdminToken(userId) {
@@ -221,7 +181,7 @@ function verifyUserToken(token) {
 }
 
 
-async function refundOplugOrder(orderId, userId) {
+async function refundAdeptOrder(orderId, userId) {
   const client = await pgPool.connect();
 
   try {
@@ -240,16 +200,24 @@ async function refundOplugOrder(orderId, userId) {
     }
 
     const order = orderResult.rows[0];
-    const refundReference = `OPLUG-REFUND-${orderId}`;
+    const refundReference = `ADEPT-REFUND-${orderId}`;
+    const refundReferences = [
+      refundReference,
+      `OPLUG-REFUND-${orderId}`
+    ];
 
     const existingResult = await client.query(
       `SELECT user_id, type, amount, status
        FROM wallet_transactions
-       WHERE reference = $1`,
-      [refundReference]
+       WHERE reference = ANY($1)`,
+      [refundReferences]
     );
 
-    if (existingResult.rowCount > 0) {
+    if (existingResult.rowCount > 1) {
+      throw new Error("Multiple refund records exist for this order");
+    }
+
+    if (existingResult.rowCount === 1) {
       const existing = existingResult.rows[0];
 
       if (
@@ -314,7 +282,7 @@ async function refundOplugOrder(orderId, userId) {
     try {
       await client.query("ROLLBACK");
     } catch (rollbackError) {
-      console.error("Oplug refund rollback error:", rollbackError);
+      console.error("Adept refund rollback error:", rollbackError);
     }
 
     throw error;
@@ -369,6 +337,13 @@ async function startServer() {
 
   await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS supplier_name TEXT");
   await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS supplier_reference TEXT");
+await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT");
+await pgPool.query(`
+  CREATE UNIQUE INDEX IF NOT EXISTS orders_user_id_idempotency_key_unique
+  ON orders(user_id, idempotency_key)
+  WHERE idempotency_key IS NOT NULL
+`);
+
 
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS wallet_transactions (
@@ -1083,70 +1058,26 @@ async function startServer() {
   // CREATE ORDER
   // =========================
 
-  app.get("/api/ericodata/plans", requireUser, async (req, res) => {
-  try {
-    const network = String(req.query.network || "").trim().toLowerCase();
-
-    if (!["mtn", "airtel", "glo"].includes(network)) {
-      return res.status(400).json({
-        status: "error",
-        message: "Network must be mtn, airtel, or glo"
-      });
-    }
-
-    if (!ERICODATA_API_KEY) {
-      return res.status(500).json({
-        status: "error",
-        message: "Ericodata API key is not configured"
-      });
-    }
-
-    const response = await axios.get(
-      "https://ericodata.com.ng/wp-json/ericodata/v1/plans",
-      {
-        params: { network },
-        headers: {
-          "X-Agent-Key": ERICODATA_API_KEY
-        }
-      }
-    );
-
-    res.json(response.data);
-  } catch (error) {
-    console.error(
-      "Ericodata plans error:",
-      error.response?.data || error.message
-    );
-
-    res.status(error.response?.status || 500).json(
-      error.response?.data || {
-        status: "error",
-        message: "Unable to fetch Ericodata plans"
-      }
-    );
-  }
-});
-
-
 const PLAN_VALIDITY = {
-  "mtn|500MB": "30 days",
-  "mtn|1GB": "30 days",
-  "mtn|3GB": "30 days",
-  "mtn|5GB": "30 days",
-  "mtn|10GB": "30 days",
+  "mtn|3.2GB": "2 days",
+  "mtn|11GB": "7 days",
+  "mtn|20GB": "30 days",
+  "mtn|4GB": "2 days",
 
-  "airtel|1.5GB": "30 days",
-  "airtel|2GB": "30 days",
-  "airtel|4GB": "30 days",
-  "airtel|5GB": "30 days",
-  "airtel|7GB": "30 days",
-  "airtel|10GB": "30 days",
-
-  "glo|1GB": "30 days",
-  "glo|2GB": "30 days",
-  "glo|3.2GB": "30 days",
+  "glo|1GB": "3 days",
+  "glo|1.5GB": "1 day",
+  "glo|2.5GB": "2 days",
   "glo|5GB": "30 days",
-  "glo|10GB": "30 days"
+  "glo|10GB": "30 days",
+  "glo|28GB": "30 days",
+
+  "airtel|1.5GB": "1 day",
+  "airtel|2GB": "2 days",
+  "airtel|4GB": "2 days",
+  "airtel|5GB": "2 days",
+  "airtel|8GB": "7 days",
+  "airtel|10GB": "30 days",
+  "airtel|25GB": "30 days"
 };
 
 app.get("/api/products", requireUser, (req, res) => {
@@ -1171,6 +1102,14 @@ app.post("/api/orders", requireUser, async (req, res) => {
       } = req.body;
 
       const userId = req.userId;
+      const idempotencyKey = String(req.body.idempotency_key || "").trim();
+
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
+        return res.status(400).json({
+          status: "error",
+          message: "A valid order request key is required"
+        });
+      }
 
       if (!network || !data || !phone) {
         return res.status(400).json({
@@ -1223,6 +1162,37 @@ app.post("/api/orders", requireUser, async (req, res) => {
         });
       }
 
+      const previousOrder = await pgPool.query(
+        `SELECT id, status, network, data, phone
+         FROM orders
+         WHERE user_id = $1 AND idempotency_key = $2`,
+        [userId, idempotencyKey]
+      );
+
+      if (previousOrder.rows.length > 0) {
+        const oldOrder = previousOrder.rows[0];
+
+        const samePurchase =
+          String(oldOrder.network).trim().toLowerCase() === String(network).trim().toLowerCase() &&
+          String(oldOrder.data).trim().toUpperCase() === String(data).trim().toUpperCase() &&
+          String(oldOrder.phone).trim() === cleanPhone;
+
+        if (!samePurchase) {
+          return res.status(409).json({
+            status: "error",
+            message: "This request key belongs to a different purchase."
+          });
+        }
+
+        return res.status(200).json({
+          status: "success",
+          message: "This order was already received",
+          order_id: oldOrder.id,
+          order_status: oldOrder.status,
+          duplicate: true
+        });
+      }
+
       const productKey =
         `${String(network).trim().toLowerCase()}|${String(data).trim().toUpperCase()}`;
 
@@ -1252,36 +1222,20 @@ app.post("/api/orders", requireUser, async (req, res) => {
         });
       }
 
-      // OPLUG CONFIGURATION CHECK
-      if (!OPLUG_API_KEY) {
-        return res.status(503).json({
-          status: "error",
-          message: "Data supplier is not configured"
-        });
-      }
+      // ADEPT CONFIGURATION AND SAFETY CHECK
+if (!ADEPT_API_KEY) {
+  return res.status(503).json({
+    status: "error",
+    message: "Data supplier is not configured"
+  });
+}
 
-      const userResult = await pgPool.query(
-        `SELECT wallet_balance
-         FROM users
-         WHERE id = $1`,
-        [userId]
-      );
-
-      if (userResult.rows.length === 0) {
-        return res.status(404).json({
-          status: "error",
-          message: "User not found"
-        });
-      }
-
-      const balance = Number(userResult.rows[0].wallet_balance);
-
-      if (balance < product.price) {
-        return res.status(400).json({
-          status: "error",
-          message: "Insufficient wallet balance"
-        });
-      }
+if (!ADEPT_ORDERS_ENABLED) {
+  return res.status(503).json({
+    status: "error",
+    message: "Adept orders are temporarily disabled"
+  });
+}
 
       const client = await pgPool.connect();
       let orderId;
@@ -1306,7 +1260,39 @@ app.post("/api/orders", requireUser, async (req, res) => {
           });
         }
 
-        const lockedBalance = Number(lockedUser.rows[0].wallet_balance);
+        const existingOrder = await client.query(
+        `SELECT id, status, network, data, phone FROM orders
+         WHERE user_id = $1 AND idempotency_key = $2`,
+        [userId, idempotencyKey]
+      );
+
+      if (existingOrder.rows.length > 0) {
+        const oldOrder = existingOrder.rows[0];
+
+        const samePurchase =
+          String(oldOrder.network).trim().toLowerCase() === String(network).trim().toLowerCase() &&
+          String(oldOrder.data).trim().toUpperCase() === String(data).trim().toUpperCase() &&
+          String(oldOrder.phone).trim() === cleanPhone;
+
+        if (!samePurchase) {
+          await client.query("ROLLBACK");
+          return res.status(409).json({
+            status: "error",
+            message: "This request key belongs to a different purchase."
+          });
+        }
+
+        await client.query("COMMIT");
+        return res.status(200).json({
+          status: "success",
+          message: "This order was already received",
+          order_id: oldOrder.id,
+          order_status: oldOrder.status,
+          duplicate: true
+        });
+      }
+
+      const lockedBalance = Number(lockedUser.rows[0].wallet_balance);
 
         if (lockedBalance < product.price) {
           await client.query("ROLLBACK");
@@ -1318,8 +1304,8 @@ app.post("/api/orders", requireUser, async (req, res) => {
 
         const orderResult = await client.query(
           `INSERT INTO orders
-          (user_id, network, data, price, phone, status)
-          VALUES ($1, $2, $3, $4, $5, $6)
+          (user_id, network, data, price, phone, status, idempotency_key)
+          VALUES ($1, $2, $3, $4, $5, $6, $7)
           RETURNING id`,
           [
             userId,
@@ -1327,8 +1313,9 @@ app.post("/api/orders", requireUser, async (req, res) => {
             product.data,
             product.price,
             cleanPhone,
-            "pending"
-          ]
+            "pending",
+          idempotencyKey
+        ]
         );
 
         orderId = orderResult.rows[0].id;
@@ -1352,11 +1339,12 @@ app.post("/api/orders", requireUser, async (req, res) => {
         client.release();
       }
 
-      let oplugPurchaseAttempted = false;
+      let adeptPurchaseAttempted = false;
 
       try {
-        const supplierName = "Oplug";
+        const supplierName = "Adept";
         const supplierCost = product.supplier_cost;
+
         requestId = `CDNG${orderId}${crypto.randomUUID().replace(/-/g, "")}`;
 
         const savedSupplier = await pgPool.query(
@@ -1368,69 +1356,45 @@ app.post("/api/orders", requireUser, async (req, res) => {
         );
 
         if (savedSupplier.rowCount !== 1) {
-          throw new Error("Could not save Oplug order details");
+          throw new Error("Could not save Adept order details");
         }
 
-        oplugPurchaseAttempted = true;
+        adeptPurchaseAttempted = true;
 
-        const oplugResponse = await axios.post(
-          `${OPLUG_BASE_URL}/data`,
+        const adeptResponse = await axios.post(
+          ADEPT_BASE_URL,
           {
-            network: product.supplier_network,
-            phone: cleanPhone,
-            data_plan: product.plan_id,
-            bypass: false,
-            "request-id": requestId
+            plan: product.plan_id,
+            network: `${product.supplier_product}|Data`,
+            number: cleanPhone,
+            Ported_number: false
           },
           {
             headers: {
               "Content-Type": "application/json",
-              "Authorization": `Token ${OPLUG_API_KEY}`
+              "Authorization": `Token ${ADEPT_API_KEY}`
             },
             timeout: 20000
           }
         );
 
-        const supplierData = oplugResponse.data;
-        let supplierMessage = supplierData?.message;
-        let supplierStatus = String(
-          supplierData?.transaction_status || ""
-        ).toUpperCase();
+        const supplierData = adeptResponse.data;
+        const supplierStatus = String(
+          supplierData?.Status || ""
+        ).trim().toLowerCase();
 
-        if (!["SUCCESS", "SUCCESSFUL", "FAILED"].includes(supplierStatus)) {
-          const verificationResponse = await axios.get(
-            OPLUG_BASE_URL + "/verify-transaction",
-            {
-              params: { "request-id": requestId },
-              headers: {
-                "Authorization": "Token " + OPLUG_API_KEY
-              },
-              timeout: 20000
-            }
-          );
+        const supplierMessage =
+          supplierData?.error ||
+          supplierData?.message ||
+          "Adept has not confirmed this order";
 
-          const verificationData = verificationResponse.data;
-          supplierStatus = String(
-            verificationData?.transaction_status || ""
-          ).toUpperCase();
-
-          supplierMessage =
-            verificationData?.message || supplierMessage;
-
-          console.info("Oplug automatic verification:", {
-            orderId,
-            requestId,
-            transactionStatus: supplierStatus
-          });
-        }
-
-        console.info("Oplug purchase response:", {
+        console.info("Adept purchase response:", {
           orderId,
           requestId,
           transactionStatus: supplierStatus
         });
 
-        if (supplierStatus === "SUCCESS" || supplierStatus === "SUCCESSFUL") {
+        if (supplierStatus === "successful") {
           const successClient = await pgPool.connect();
           let finalStatus;
 
@@ -1486,7 +1450,7 @@ app.post("/api/orders", requireUser, async (req, res) => {
           if (finalStatus === "failed") {
             return res.status(409).json({
               status: "failed",
-              message: "The order was already marked failed, but Oplug now reports success. Contact support before making another purchase.",
+              message: "The order has a conflicting status. Contact support before making another purchase.",
               order_id: orderId,
               supplier: supplierName
             });
@@ -1507,10 +1471,12 @@ app.post("/api/orders", requireUser, async (req, res) => {
         }
 
         const e = new Error(
-          supplierMessage || "Oplug has not confirmed this order"
+          supplierStatus === "failed"
+            ? supplierMessage
+            : "Adept has not confirmed this order"
         );
 
-        if (supplierStatus === "FAILED") {
+        if (supplierStatus === "failed") {
           e.confirmedFailure = true;
         } else {
           e.orderPending = true;
@@ -1519,20 +1485,32 @@ app.post("/api/orders", requireUser, async (req, res) => {
         throw e;
 
       } catch (supplierError) {
-
         const responseBody = supplierError.response?.data;
+
         const redactSensitive = (value) => {
           let safe = String(value ?? "").slice(0, 200);
-          if (cleanPhone) safe = safe.split(cleanPhone).join("[redacted-phone]");
-          if (OPLUG_API_KEY) safe = safe.split(OPLUG_API_KEY).join("[redacted-key]");
+
+          if (cleanPhone) {
+            safe = safe.split(cleanPhone).join("[redacted-phone]");
+          }
+
+          if (ADEPT_API_KEY) {
+            safe = safe.split(ADEPT_API_KEY).join("[redacted-key]");
+          }
+
           return safe
             .replace(/\b(?:\+?234|0)[789]\d{9}\b/g, "[redacted-phone]")
             .replace(/[\r\n]+/g, " ");
         };
 
         const safeSupplierResponse = {};
-        if (responseBody && typeof responseBody === "object" && !Array.isArray(responseBody)) {
-          for (const key of ["message", "error", "detail", "code", "transaction_status", "status"]) {
+
+        if (
+          responseBody &&
+          typeof responseBody === "object" &&
+          !Array.isArray(responseBody)
+        ) {
+          for (const key of ["error", "message", "Status", "status", "code"]) {
             if (["string", "number", "boolean"].includes(typeof responseBody[key])) {
               safeSupplierResponse[key] = redactSensitive(responseBody[key]);
             }
@@ -1541,7 +1519,7 @@ app.post("/api/orders", requireUser, async (req, res) => {
           safeSupplierResponse.text = redactSensitive(responseBody);
         }
 
-        console.error("Oplug order error:", {
+        console.error("Adept order error:", {
           orderId,
           requestId,
           httpStatus: supplierError.response?.status || null,
@@ -1551,7 +1529,10 @@ app.post("/api/orders", requireUser, async (req, res) => {
           supplierMessage: redactSensitive(supplierError.message || "")
         });
 
-        if (supplierError.orderPending || (oplugPurchaseAttempted && !supplierError.confirmedFailure)) {
+        if (
+          supplierError.orderPending ||
+          (adeptPurchaseAttempted && !supplierError.confirmedFailure)
+        ) {
           const pendingUpdate = await pgPool.query(
             `UPDATE orders
              SET status = $1
@@ -1574,16 +1555,16 @@ app.post("/api/orders", requireUser, async (req, res) => {
 
           return res.status(202).json({
             status: "pending",
-            message: "Supplier confirmation is pending. Do not repeat this purchase yet.",
+            message: "Adept confirmation is pending. Do not repeat this purchase. Check the Adept dashboard before taking further action.",
             order_id: orderId,
-            supplier: "Oplug"
+            supplier: "Adept"
           });
         }
 
         let refundSucceeded = false;
 
         try {
-          const refundResult = await refundOplugOrder(orderId, userId);
+          const refundResult = await refundAdeptOrder(orderId, userId);
           refundSucceeded = refundResult.refunded;
         } catch (refundError) {
           console.error("Order refund error:", refundError);
@@ -1599,14 +1580,12 @@ app.post("/api/orders", requireUser, async (req, res) => {
 
         return res.status(502).json({
           status: "error",
-          message:
-            supplierError.response?.data?.message ||
-            "Data supplier order failed. Your wallet has been refunded.",
+          message: "Adept reported a failed order. Your wallet has been refunded.",
           order_id: orderId
         });
       }
 
-    } catch (error) {
+} catch (error) {
       console.error("Order error:", error);
 
       res.status(500).json({
@@ -1617,151 +1596,47 @@ app.post("/api/orders", requireUser, async (req, res) => {
   });
 
 
-  // VERIFY OPLUG ORDER
+  // VERIFY ORDER STATUS (DATABASE ONLY)
   app.get("/api/orders/:id/verify", requireUser, async (req, res) => {
     try {
       const userId = req.userId;
       const orderId = Number(req.params.id);
 
       if (!Number.isInteger(orderId) || orderId < 1) {
-        return res.status(400).json({ status: "error", message: "Invalid order ID" });
-      }
-
-      if (!OPLUG_API_KEY) {
-        return res.status(503).json({ status: "error", message: "Data supplier is not configured" });
+        return res.status(400).json({
+          status: "error",
+          message: "Invalid order ID"
+        });
       }
 
       const found = await pgPool.query(
-        `SELECT id, status, supplier_name, supplier_reference, price
-         FROM orders WHERE id = $1 AND user_id = $2`,
+        `SELECT id, status
+         FROM orders
+         WHERE id = $1 AND user_id = $2`,
         [orderId, userId]
       );
 
       if (found.rowCount !== 1) {
-        return res.status(404).json({ status: "error", message: "Order not found" });
+        return res.status(404).json({
+          status: "error",
+          message: "Order not found"
+        });
       }
 
       const order = found.rows[0];
 
-      if (order.status !== "pending" && order.status !== "processing") {
-        return res.json({ status: order.status, order_id: orderId });
-      }
-
-      if (order.supplier_name !== "Oplug" || !order.supplier_reference) {
-        return res.status(400).json({ status: "error", message: "Oplug reference not found" });
-      }
-
-      const verifyResponse = await axios.get(
-        `${OPLUG_BASE_URL}/verify-transaction`,
-        {
-          params: { "request-id": order.supplier_reference },
-          headers: { "Authorization": `Token ${OPLUG_API_KEY}` },
-          timeout: 20000
-        }
-      );
-
-      const supplierStatus = String(verifyResponse.data?.transaction_status || "").toUpperCase();
-
-      console.info("Oplug verification response:", {
-        orderId,
-        requestReference: order.supplier_reference,
-        transactionStatus: supplierStatus
-      });
-
-      if (supplierStatus === "SUCCESS" || supplierStatus === "SUCCESSFUL") {
-        const successClient = await pgPool.connect();
-        let finalStatus;
-
-        try {
-          await successClient.query("BEGIN");
-
-          const lockedOrder = await successClient.query(
-            `SELECT status FROM orders
-             WHERE id = $1 AND user_id = $2
-             FOR UPDATE`,
-            [orderId, userId]
-          );
-
-          if (lockedOrder.rowCount !== 1) {
-            throw new Error("Order not found during success confirmation");
-          }
-
-          const currentStatus = lockedOrder.rows[0].status;
-
-          if (
-            currentStatus === "pending" ||
-            currentStatus === "processing"
-          ) {
-            const successUpdate = await successClient.query(
-              `UPDATE orders SET status = 'successful'
-               WHERE id = $1 AND user_id = $2
-               AND status IN ('pending', 'processing')`,
-              [orderId, userId]
-            );
-
-            if (successUpdate.rowCount !== 1) {
-              throw new Error("Could not update order to successful");
-            }
-
-            finalStatus = "successful";
-          } else {
-            finalStatus = currentStatus;
-          }
-
-          await successClient.query("COMMIT");
-        } catch (successError) {
-          try {
-            await successClient.query("ROLLBACK");
-          } catch (rollbackError) {
-            console.error("Success rollback error:", rollbackError);
-          }
-
-          throw successError;
-        } finally {
-          successClient.release();
-        }
-
-        return res.json({
-          status: finalStatus,
-          order_id: orderId
-        });
-      }
-
-      if (supplierStatus !== "FAILED") {
-        return res.json({ status: "pending", order_id: orderId,
-          message: "Supplier confirmation is still pending." });
-      }
-
-      const refundResult = await refundOplugOrder(orderId, userId);
-
-      if (!refundResult.refunded) {
-        return res.status(409).json({
-          status: "error",
-          order_id: orderId,
-          message: "Supplier confirmed failure, but the refund could not be verified. Contact support. No additional wallet credit was issued."
-        });
-      }
-
-      const finalStatus = "failed";
-
       return res.json({
-        status: finalStatus,
+        status: order.status,
         order_id: orderId,
-        message: finalStatus === "failed"
-          ? "Supplier confirmed failure. Your wallet has been refunded."
-          : "Order status updated."
+        message: order.status === "pending"
+          ? "Adept confirmation is pending. Please check the Adept dashboard or contact support."
+          : undefined
       });
-
     } catch (error) {
-      console.error("Oplug verification error:", {
-        orderId,
-        httpStatus: error.response?.status || null,
-        errorCode: error.code || null,
-        errorName: error.name || null
-      });
-      return res.status(502).json({
-        status: "pending",
-        message: "Could not confirm the order yet. Please check again later."
+      console.error("Order status check error:", error.message);
+      return res.status(500).json({
+        status: "error",
+        message: "Unable to check order status"
       });
     }
   });
@@ -1812,34 +1687,14 @@ app.post("/api/orders", requireUser, async (req, res) => {
   // =========================
 
 
-  app.get("/api/admin/oplug-balance", requireAdmin, async (req, res) => {
-    try {
-      if (!OPLUG_API_KEY) {
-        return res.status(503).json({
-          status: "error",
-          message: "Oplug is not configured"
-        });
-      }
-
-      const response = await axios.get(`${OPLUG_BASE_URL}/balance`, {
-        headers: { Authorization: `Token ${OPLUG_API_KEY}` },
-        timeout: 15000
-      });
-
-      return res.json({
-        status: "success",
-        supplier: "Oplug",
-        balance: response.data?.balance,
-        currency: response.data?.currency || "NGN",
-        account_status: response.data?.user?.status || "unknown"
-      });
-    } catch (error) {
-      console.error("Oplug balance check failed:", error.response?.status || error.message);
-      return res.status(502).json({
-        status: "error",
-        message: "Could not check Oplug balance"
-      });
-    }
+  app.get("/api/admin/adept-status", requireAdmin, async (req, res) => {
+    return res.json({
+      status: "success",
+      supplier: "Adept",
+      api_key_configured: Boolean(ADEPT_API_KEY),
+      orders_enabled: ADEPT_ORDERS_ENABLED,
+      balance_check: "Check your Adept dashboard"
+    });
   });
 
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
@@ -2044,7 +1899,6 @@ app.post("/api/orders", requireUser, async (req, res) => {
 
 // =========================  
 // =========================
-// ERICODATA TRANSACTIONS TEST
 app.listen(PORT, "0.0.0.0", () => {
   console.log(
     "CheapData server running on port " + PORT

@@ -744,7 +744,7 @@ function openAdminDashboard() {
     loadAdminOrders();
     loadAdminUsers();
     loadAdminProfit();
-    loadAdminOplugBalance();
+    loadAdminAdeptStatus();
 }
 
 function showPage(page) {
@@ -1020,7 +1020,6 @@ function closeOrder() {
 
 
 async function confirmOrder() {
-
     const savedUser = JSON.parse(
         localStorage.getItem("cheapDataUser") || "null"
     );
@@ -1035,6 +1034,18 @@ async function confirmOrder() {
         message.innerText =
             "Please enter a valid 11-digit phone number.";
         return;
+    }
+
+    if (window.orderSubmitting) return;
+    window.orderSubmitting = true;
+
+    const orderButton = document.querySelector(
+        '#orderModal button[onclick="confirmOrder()"]'
+    );
+
+    if (orderButton) {
+        orderButton.disabled = true;
+        orderButton.innerText = "Processing...";
     }
 
     try {
@@ -1117,6 +1128,31 @@ async function confirmOrder() {
             transactionPin = pin;
         }
 
+        const orderFingerprint =
+            `${selectedNetwork}|${selectedBundle}|${phone}`;
+
+        const savedAttempt = JSON.parse(
+            localStorage.getItem("cheapDataPendingOrderKey") || "null"
+        );
+
+        if (savedAttempt && savedAttempt.fingerprint !== orderFingerprint) {
+            message.innerText =
+                "Your previous order is not yet resolved. Please check its status first.";
+            return;
+        }
+
+        const idempotencyKey = savedAttempt
+            ? savedAttempt.key
+            : crypto.randomUUID();
+
+        localStorage.setItem(
+            "cheapDataPendingOrderKey",
+            JSON.stringify({
+                key: idempotencyKey,
+                fingerprint: orderFingerprint
+            })
+        );
+
         message.innerText = "Processing order...";
 
         const response = await fetch(
@@ -1132,26 +1168,69 @@ body: JSON.stringify({
     data: selectedBundle,
     price: selectedPrice,
     phone: phone,
-    transaction_pin: transactionPin
+    transaction_pin: transactionPin,
+idempotency_key: idempotencyKey
 })
             }
         );
 
         const result = await response.json();
 
+        if (result.order_id) {
+            const currentAttempt = JSON.parse(
+                localStorage.getItem("cheapDataPendingOrderKey") || "null"
+            );
+
+            if (currentAttempt && currentAttempt.key === idempotencyKey) {
+                localStorage.setItem(
+                    "cheapDataPendingOrderKey",
+                    JSON.stringify({
+                        ...currentAttempt,
+                        order_id: result.order_id
+                    })
+                );
+            }
+        }
+
         if (!response.ok) {
+            const definiteRejection =
+                [400, 401, 404, 409, 503].includes(response.status) &&
+                !result.order_id;
+
+            const confirmedRefund =
+                response.status === 502 &&
+                Boolean(result.order_id);
+
+            if (definiteRejection || confirmedRefund) {
+                localStorage.removeItem("cheapDataPendingOrderKey");
+            }
+
             message.innerText =
-                result.message || "Order failed.";
+                result.message || "Order failed. Please check your order status.";
             return;
         }
 
-        if (result.status === "success") {
-            message.innerText = "Order successful! Data delivery confirmed.";
-        } else if (result.status === "pending") {
+        if (
+            result.status === "pending" ||
+            (result.duplicate && result.order_status === "pending")
+        ) {
             message.innerText =
                 "Order is pending. Do not purchase again. Check your order status.";
+        } else if (
+            result.status === "success" &&
+            (!result.duplicate || result.order_status === "successful")
+        ) {
+            localStorage.removeItem("cheapDataPendingOrderKey");
+            message.innerText = "Order successful! Data delivery confirmed.";
+        } else if (
+            result.status === "failed" ||
+            (result.duplicate && result.order_status === "failed")
+        ) {
+            localStorage.removeItem("cheapDataPendingOrderKey");
+            message.innerText = result.message || "Order failed. Check your wallet.";
         } else {
-            message.innerText = result.message || "Please check your order status.";
+            message.innerText =
+                result.message || "Please check your order status.";
         }
 
         setTimeout(function() {
@@ -1163,6 +1242,13 @@ body: JSON.stringify({
         console.error(error);
         message.innerText =
             "Unable to connect to server.";
+    } finally {
+        window.orderSubmitting = false;
+
+        if (orderButton) {
+            orderButton.disabled = false;
+            orderButton.innerText = "Confirm Order";
+        }
     }
 }
 
@@ -1189,6 +1275,19 @@ async function verifyOrder(orderId) {
 
         const result = await response.json();
         const status = String(result.status || "").toLowerCase();
+
+        if (["success", "successful", "failed"].includes(status)) {
+            const savedAttempt = JSON.parse(
+                localStorage.getItem("cheapDataPendingOrderKey") || "null"
+            );
+
+            if (
+                savedAttempt &&
+                String(savedAttempt.order_id) === String(orderId)
+            ) {
+                localStorage.removeItem("cheapDataPendingOrderKey");
+            }
+        }
 
         if (status === "success" || status === "successful") {
             uiAlert("Data delivery confirmed!");
@@ -1332,12 +1431,12 @@ window.onload = function() {
         </div>
     </div>
     <div class="admin-order-card" style="margin:12px 0;padding:16px;">
-        <p>Oplug Supplier Balance</p>
-        <h3 id="oplugBalance">Loading...</h3>
-        <p id="oplugBalanceStatus">Checking supplier account...</p>
-        <button type="button" onclick="loadAdminOplugBalance()"
+        <p>Adept Supplier Status</p>
+        <h3 id="adeptApiStatus">Loading...</h3>
+        <p id="adeptStatusText">Checking supplier account...</p>
+        <button type="button" onclick="loadAdminAdeptStatus()"
             style="padding:10px 14px;border:0;border-radius:8px;background:#075e54;color:white;">
-            Refresh Oplug Balance
+            Refresh Adept Status
         </button>
     </div>
     <p id="profitNote" style="font-size:13px;color:#555;">Loading profit report...</p>
@@ -1422,9 +1521,9 @@ async function loadAdminProfit() {
     }
 }
 
-async function loadAdminOplugBalance() {
-    const balance = document.getElementById("oplugBalance");
-    const status = document.getElementById("oplugBalanceStatus");
+async function loadAdminAdeptStatus() {
+    const balance = document.getElementById("adeptApiStatus");
+    const status = document.getElementById("adeptStatusText");
     const savedUser = JSON.parse(localStorage.getItem("cheapDataUser") || "null");
 
     if (!savedUser || !savedUser.adminToken) {
@@ -1434,10 +1533,10 @@ async function loadAdminOplugBalance() {
     }
 
     balance.textContent = "Loading...";
-    status.textContent = "Checking Oplug account...";
+    status.textContent = "Checking Adept configuration...";
 
     try {
-        const response = await fetch("https://cheapdata-backend.onrender.com/api/admin/oplug-balance", {
+        const response = await fetch("https://cheapdata-backend.onrender.com/api/admin/adept-status", {
             headers: {
                 "Authorization": "Bearer " + savedUser.adminToken
             }
@@ -1445,32 +1544,22 @@ async function loadAdminOplugBalance() {
 
         const result = await response.json();
 
-        if (!response.ok || result.status !== "success" || result.balance == null) {
-            throw new Error(result.message || "Unable to load Oplug balance.");
+        if (!response.ok || result.status !== "success") {
+            throw new Error(result.message || "Unable to load Adept status.");
         }
 
-        const amount = Number(result.balance);
-        if (!Number.isFinite(amount)) {
-            throw new Error("Oplug returned an invalid balance.");
-        }
+        balance.textContent = result.api_key_configured
+            ? "API key configured"
+            : "API key missing";
 
-        const currency = /^[A-Z]{3}$/.test(String(result.currency || ""))
-            ? result.currency
-            : "NGN";
-
-        balance.textContent = new Intl.NumberFormat("en-NG", {
-            style: "currency",
-            currency,
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }).format(amount);
         status.textContent =
-            "Supplier: " + (result.supplier || "Oplug") +
-            " | Account status: " + (result.account_status || "unknown");
+            "Orders enabled: " + (result.orders_enabled ? "Yes" : "No") +
+            ". Check your Adept dashboard for wallet balance.";
+
     } catch (error) {
         balance.textContent = "Unavailable";
-        status.textContent = error.message || "Unable to check Oplug balance.";
-        console.error("Oplug balance error:", error);
+        status.textContent = error.message || "Unable to check Adept status.";
+        console.error("Adept status error:", error);
     }
 }
 
